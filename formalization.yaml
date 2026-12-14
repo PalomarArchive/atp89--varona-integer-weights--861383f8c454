@@ -1,0 +1,84 @@
+version: v0.4
+project:
+  name: Integer polynomial weights for multipoint root finding at every depth
+  description: One sequence of integer polynomials in successive residual ratios gives local order
+    at least 2^(d+1) after d+1 steps at a simple root. The same sequence works for real functions
+    of class C^(d+2) and complex analytic functions. In the complex case the normalized error has
+    a finite limit.
+  authors:
+  - Amos Poznanski
+  license: Apache-2.0
+  responsible_maintainers:
+  - Amos Poznanski
+classification:
+  arxiv:
+  - math.NA
+  msc2020:
+  - 65H05
+sources:
+- title: Integer polynomial weights in Varona's multipoint scheme
+  authors:
+  - Amos Poznanski
+  type: paper
+  location: paper.pdf in this repository
+  relationship: formalizes
+  license: Apache-2.0
+  author_endorsement: participated
+  note: Companion manuscript dated 14 December 2026. The complex limit may be zero. The selected
+    statement covers existence, the first three weights, weighted degree bounds and local convergence.
+    It leaves out the full converse, generic exact order and the separate order-64 coefficient table.
+- title: An optimal thirty-second-order iterative method for solving nonlinear equations and a conjecture
+  authors:
+  - J. L. Varona
+  type: paper
+  id: https://doi.org/10.1007/s12346-022-00572-3
+  location: https://doi.org/10.1007/s12346-022-00572-3
+  relationship: background
+  license: unknown
+  note: Source of the question and terminology. No endorsement is claimed.
+related_formalizations: []
+status:
+  scope: The complex limit may be zero. The selected statement covers existence, the first three
+    weights, weighted degree bounds and local convergence. It leaves out the full converse, generic
+    exact order and the separate order-64 coefficient table. The counts refer to Solution. The independent
+    Challenge uses one placeholder per target.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI ChatGPT
+    - OpenAI Codex
+    framework: Lean 4 and Mathlib
+    tool_setup: Interactive research, symbolic calculations with Python, Lean tactics and compiler
+      feedback.
+    prompting_notes: Explore the proposed structure, test examples, construct the proof and audit
+      its scope.
+  spend_usd: not tracked
+  notes: OpenAI ChatGPT and Codex assisted substantially with the mathematical arguments, computations,
+    Lean proofs, checks and writing. Amos Poznanski directed the research. Specific model versions
+    for the earlier work were not consistently recorded.
+fidelity:
+  divergences: The complex limit may be zero. The selected statement covers existence, the first
+    three weights, weighted degree bounds and local convergence. It leaves out the full converse,
+    generic exact order and the separate order-64 coefficient table.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: Internal comparison of the theorem statements with the manuscript and local Lean compilation.
+    No independent peer review or priority determination is claimed.
+alignment:
+  namespace: Varona
+  statements:
+  - source: Sections 2, 3 and 10
+    lean: Varona.integer_weights
+    module: Solution
+    status: proved
+    note: Uniform estimates with one sequence for all depths.
+acknowledgements: Lean and Mathlib contributors, the Palomar template authors, and the authors cited
+  in the companion manuscript.

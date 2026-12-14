@@ -1,0 +1,308 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=16pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype}
+\usepackage[scaled=.91]{helvet}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152F46}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{pale}{HTML}{EBF5F3}
+\definecolor{muted}{HTML}{486276}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Amos Poznanski},pdftitle={Integer polynomial weights in Varona's multipoint scheme}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{teal}\footnotesize NUMERICAL ANALYSIS\quad /\quad ROOT FINDING}
+\fancyhead[R]{\sffamily\color{muted}\footnotesize PREPRINT\quad 14 DEC 2026}
+\renewcommand{\headrulewidth}{.35pt}
+\fancyfoot[L]{\sffamily\color{muted}\footnotesize Integer polynomial weights in Varona's scheme}
+\fancyfoot[R]{\sffamily\color{teal}\bfseries\footnotesize \thepage\quad /\quad 11}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\topic}[2]{\clearpage\phantomsection\pdfbookmark[1]{#2}{s#1}\noindent{\sffamily\bfseries\color{teal}\small #1}\par\vspace{2pt}{\color{ink}\LARGE\bfseries #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\large\color{teal}\bfseries #1\par}\nopagebreak}
+\newcommand{\panel}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\color{ink}#1\end{minipage}}\endgroup\par\vspace{3pt}}
+\newcommand{\K}{\mathbb K}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\low}[2]{[ #1 ]_{<#2}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\done}{\hfill\ensuremath{\square}}
+\newcommand{\sect}[1]{\textbf{\color{teal}#1.}\enspace}
+\newcommand{\ord}{\operatorname{ord}}
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{Main theorem}{start}
+{\fontsize{23}{28}\selectfont\bfseries\raggedright Integer polynomial weights\\in Varona's multipoint scheme\par}
+{\large\color{teal}Existence, exact order and classification at arbitrary depth\par}
+\vspace{3pt}
+{\normalsize\bfseries Amos Poznanski\par}
+\textbf{Abstract.} Varona asked for integer polynomial weights attaining order $2^{d+1}$ with $d+2$ evaluations. We construct them by truncating an inverse Hermite correction. We then characterize every polynomial choice attaining that order. A perturbation at the sampled points shows that final accuracy forces each intermediate order. Variation of the inverse Taylor coefficients then forces each low-weight term. We give sharp examples for all depths. Lean verifies the real and complex error bounds and a formal classification.
+\sub{Setting and quantifiers}
+Fix $d\ge1$ and $\K=\mathbb R$ or $\mathbb C$. At a simple zero $\alpha$, take $f$ real $C^{d+2}$ or complex holomorphic, respectively. Put $D=f'(x_0)$, $u_j=f(x_j)$, $W_0=1$, and use
+\begin{equation}
+ t_j=\frac{u_j}{u_{j-1}}\quad(j\ge1),\qquad
+ x_{i+1}=x_i-\frac{u_i}{D}W_i(t_1,\ldots,t_i),\quad 0\le i\le d.
+\end{equation}
+The $W_i\in\K[t_1,\ldots,t_i]$ are fixed independently of $f$. Stop at a zero residual and keep that point for all remaining stages. A full cycle uses $d+1$ function values and one first derivative. We say a stage has \emph{universal order at least $p$} if its error is $O(|x_0-\alpha|^p)$ for every such $f$. Constants and neighborhoods may depend on $f$ and $d$.
+\[
+ \wt(t_1^{a_1}\cdots t_i^{a_i})=\sum_{j=1}^i2^{j-1}a_j,
+ \qquad \low{A}{m}=\text{sum of Taylor terms of weight below }m.
+\]
+\panel{\textbf{Theorem.} The final stage of (1) has universal order at least $2^{d+1}$ if and only if, for $1\le i\le d$,
+\[
+ W_i=\low{A_i(W_0,\ldots,W_{i-1})}{2^i}+E_i,\qquad \low{E_i}{2^i}=0,
+\]
+where $A_i$ is given on page 2. Thus, with $\deg_{\rm wt} W_i<2^i$ at every stage, exactly one sequence works, even over $\K$. All its coefficients are integers.}
+Every sequence in the theorem has exact order $2^j$ at $x_j$ for generic inverse Taylor data, meaning outside a proper algebraic exceptional set. Individual functions can converge faster or terminate. The theorem requires only a \emph{final} order guarantee. Its necessity already follows from testing polynomials of degree at most $d+2$ with a simple zero.
+\sub{How the argument fits together}
+Pages 2--3 construct the weights and prove sufficiency. Page 4 shows that one stage's low-weight coefficients are forced once the earlier weights are fixed. Page 5 proves that a later correction cannot recover a lost intermediate order, completing the converse. Page 6 gives a sharp bound after a coefficient error. Pages 7--11 give tests, sharp witnesses, a transfer argument, the verification scope and references.
+\par
+\textbf{Example.} For $d=2$, the unique degree-restricted pair is $1+2t$ and $1+2t+t^2+s-4t^3+4ts$, with weights one for $t$ and two for $s$. Removing $4ts$ costs one order at $x_3$. Even the best polynomial choice at the next stage can then reach only order 15.
+
+\topic{02 / CONSTRUCTION}{The inverse Hermite correction}
+Fix $1\le i\le d$. All polynomials at earlier stages are given, including all higher-weight terms (the tails). Treat the ratios as independent variables for now. Define
+\[
+ R_{jk}=\prod_{\ell=j+1}^{k}t_\ell\quad(0\le j\le k\le i),\qquad
+ S_j=\sum_{k=j}^{i-1}R_{jk}W_k\quad(0\le j<i).
+\]
+An empty product equals one. In an actual cycle before termination, $R_{jk}=u_k/u_j$ and summing the previous steps yields $D(x_j-x_i)=u_j S_j$. Write
+\[
+ C_j=\frac{1}{1-R_{ji}}\prod_{k=0}^{j-1}\frac{1}{1-R_{kj}}
+ \prod_{k=j+1}^{i-1}\frac{-R_{jk}}{1-R_{jk}}\qquad(0\le j<i).
+\]
+The correction function is
+\begin{equation}
+ A_i=C_0\left[S_0\left(1+\sum_{k=1}^i\frac{1}{1-R_{0k}}\right)-1\right]
+ +\sum_{j=1}^{i-1}\frac{C_j S_j}{1-R_{0j}}.
+\end{equation}
+Every denominator is a unit at the origin. If preceding weights have constant term one, so does $A_i$. For $i>1$ only $j=i-1$ contributes there, and $A_1=(1-t_1)^{-2}$. Each $1/(1-R)$ expands as $1+R+R^2+\cdots$ with positive weight for $R$. Induction therefore gives a finite integer polynomial at every truncation when all $E_i=0$. The same integrality holds for arbitrary integer tails.
+\sub{Derivation of (2)}
+Let $g$ be the local inverse of $f$. For distinct, nonzero nodes $u_0,\ldots,u_i$, let $P_i$ interpolate $g$ at those nodes and $g'(u_0)=1/D$ at the first one, with degree at most $i+1$. For the ordinary Lagrange basis $L_j$ at the distinct nodes, set
+\begin{align*}
+ H_0(v)&=[1-(v-u_0)L'_0(u_0)]L_0(v),& K(v)&=(v-u_0)L_0(v),\\
+ H_j(v)&=\frac{v-u_0}{u_j-u_0}L_j(v)\quad(1\le j\le i).
+\end{align*}
+These polynomials satisfy the value and derivative conditions, hence $P_i=\sum_j x_j H_j+K/D$ and $\sum_j H_j=1$. The product formula for $L_j$ gives
+\[
+ -\frac{u_j}{u_i}L_j(0)=C_j\quad(j<i),\qquad
+ u_0 L'_0(u_0)=\sum_{k=1}^i(1-R_{0k})^{-1}.
+\]
+Subtract $P_i(0)$ from $x_i$, substitute $D(x_j-x_i)=u_j S_j$ and use $K(0)=-u_0 L_0(0)$. The $j=i$ value drops out. This proves
+\begin{equation}
+ \frac{D(x_i-P_i(0))}{u_i}=A_i,\qquad
+ x_{i+1}=P_i(0)+\frac{u_i}{D}(A_i-W_i).
+\end{equation}
+Only the fixed polynomial $W_i$ needs to be evaluated during the iteration.
+
+\topic{03 / SUFFICIENCY}{Order bounds with finite smoothness}
+Write $h=u_0$. Since $f'(\alpha)\ne0$, $|h|$ is comparable to $|x_0-\alpha|$. For any sequence satisfying the recursive condition through stage $i$, we claim
+\begin{equation}
+ u_{i+1}=u_i\,O(|h|^{2^i}),\qquad
+ x_{i+1}-\alpha=u_i\,O(|h|^{2^i}).
+\end{equation}
+Here and below the factor $u_i$ is the actual residual. The statement includes the convention of exact termination. For $i=0$ it follows from Newton's step.
+\sub{Inductive step}
+Suppose (4) holds at previous stages and no zero has occurred. Multiplication and cancellation of actual residuals yield
+\[
+ u_j=O(|h|^{2^j}),\qquad t_j=O(|h|^{2^{j-1}})\quad(1\le j\le i).
+\]
+For sufficiently small nonzero $h$, $|t_j|<1$. Thus the residuals are distinct. All earlier points lie in the local inverse neighborhood by induction. The Hermite remainder [2] is
+\begin{equation}
+ \alpha-P_i(0)=g[u_0,u_0,u_1,\ldots,u_i,0]\,h^2\prod_{j=1}^i(-u_j).
+\end{equation}
+The divided difference of order $i+2$ is bounded and tends to $g^{(i+2)}(0)/(i+2)!$. For real $g$ this follows from the repeated-node mean value formula. For holomorphic $g$, integrate $g(z)$ divided by the product of $z$ minus each listed node over a fixed small circle, with the factor $1/(2\pi\mathrm i)$. The nodes coalesce inside that circle.
+\par
+Keep $u_i$ separate. The remaining factors in (5) have total order at least
+\[
+ 2+\sum_{j=1}^{i-1}2^j=2^i.
+\]
+Also $A_i-W_i$ contains no terms of weight below $2^i$. Substituting $t_j=h^{2^{j-1}}z_j$ with bounded $z_j$ makes it $O(|h|^{2^i})$ by absolute convergence on a smaller polydisc. Equation (3) proves the point estimate in (4), and local boundedness of $f'$ proves the residual estimate. Shrinking the initial neighborhood finitely many times keeps all points on the same inverse branch. This proves sufficiency.\done
+\sub{Why unusually small residuals cause no gap}
+Dividing two upper bounds would give no control on a ratio with an unusually small denominator. Equation (4) avoids that step. It proves the ratio estimate even if a leading term vanishes. It also implies the final local bound and hence convergence of repeated cycles from sufficiently close starts, since $2^{d+1}>1$.
+\panel{\textbf{Regularity.} The inverse is $C^{d+2}$ in the real case. The largest divided difference used is of order $d+2$. The next page takes limits of rescaled residuals, so it requires no infinite Taylor series for this inverse.}
+
+\topic{04 / UNIQUENESS}{Why every low-weight coefficient is forced}
+Use only the finite expansion $g(v)=\alpha+\sum_{k=1}^{d+2}b_k v^k+o(|v|^{d+2})$, $b_1\ne0$. Let $B_j=\lim_{h\to0}u_j/h^{2^j}$ whenever the limit exists. We establish its existence and nonvanishing for generic data. Set $B_0=1$. Newton's step $x_1=g(h)-hg'(h)$ gives $B_1=-b_2/b_1$.
+\sub{Independent leading ratios}
+Suppose the weights through $W_{i-1}$ satisfy the theorem, and $B_1,\ldots,B_i$ exist and are nonzero. Put
+\[
+ c_j=B_j/B_{j-1},\qquad t_j=h^{2^{j-1}}(c_j+o(1))\quad(1\le j\le i).
+\]
+For any admissible next weight $W_i$, let $T_i$ be the homogeneous part of weight $2^i$ in $A_i-W_i$, evaluated at $(c_1,\ldots,c_i)$. Equations (3)--(5), $1/D\to b_1$, and $f'(\alpha)=1/b_1$ give
+\begin{equation}
+ B_{i+1}=(-1)^{i+1}\frac{b_{i+2}}{b_1}\prod_{j=1}^i B_j+B_iT_i.
+\end{equation}
+Indeed, divide (3) after subtracting $\alpha$ by $h^{2^{i+1}}$. The divided difference in (5) tends to $b_{i+2}$, and $(A_i-W_i)/h^{2^i}\to T_i$. Passing from the point error to the residual multiplies the limit by $1/b_1$.
+\par
+Inductively $B_j$ depends rationally only on $b_1,\ldots,b_{j+1}$. Thus $T_i$ is independent of $b_{i+2}$. For fixed $b_1\ne0$, $c_1=-b_2/b_1$ and
+\[
+ c_{i+1}=(-1)^{i+1}\frac{\prod_{j=1}^{i-1}B_j}{b_1}\,b_{i+2}+T_i.
+\]
+The slope is nonzero for the preceding nonzero data. We can therefore prescribe \emph{any} nonzero tuple of leading ratios successively by choosing $b_2,b_3,\ldots$. This proves generic exactness, since only finitely many nonzero polynomial factors must be avoided. These inverse data occur even for polynomial tests. Invert the finite series through degree $d+2$ at $\alpha=0$ with $b_1=1$ and take that normalized polynomial as $f$. Composition through this degree gives the prescribed inverse coefficients.
+\panel{\textbf{Why the independence step matters.} For $i=2$, if every test had $c_2=c_1^2$, the nonzero polynomial $s-t^2$ would have vanishing leading value on every test. Prescribing the two ratios independently rules out this ambiguity in every weight.}
+\sub{Necessity for a fixed prefix}
+Compare a proposed $W_i$ with $V_i=\low{A_i}{2^i}$ after the same earlier steps. If $W_i-V_i$ has a lowest nonzero part $Q_m$ of weight $m<2^i$, choose nonzero $c_j$ with $Q_m(c)\ne0$. This is possible over either field. The difference of the two outputs is
+\[
+ -\frac{u_i}{D}(W_i-V_i)=-b_1 B_i Q_m(c)h^{2^i+m}+o(|h|^{2^i+m}).
+\]
+Its order is below $2^{i+1}$. Since $V_i$ attains the target, $W_i$ fails on this polynomial test. This proves necessity whenever the next stage must attain its target.\done
+
+\topic{05 / CONVERSE}{A lost intermediate order cannot be recovered}
+It remains to justify the stage requirements from the final one alone. Work with arbitrary polynomial weights, including those with arbitrary constant terms. Take $M=d+2$, an initial error $e$, and the normalized tests
+\[
+ F_a(z)=z+\sum_{k=2}^M a_k z^k,\qquad x_0=e.
+\]
+Denote the stage error by $X_j(e,a)$, measured from zero. The apparent divisions by residuals are removable. For $F=F_a$ use its polynomial divided difference $F[x,y]=(F(y)-F(x))/(y-x)$, extended on the diagonal. Then
+\begin{equation}
+ t_{j+1}=1-\frac{W_j}{D}F[X_j,X_{j+1}].
+\end{equation}
+This agrees with each defined ratio and continues the stages analytically through zeros. Once a zero is reached the point stays fixed. Induction in (1) and (7) shows that all $X_j$ are rational in $(e,a)$ with denominators powers of $F_a'(e)$, which equals one at $e=0$. Thus the coefficients of their expansions in $e$ are polynomials in $a$.
+\sub{A bound valid for moving test functions}
+Let $p_j$ be the least exponent with a coefficient not identically zero in $a$, or infinity if none exists. Every lower coefficient vanishes identically. Thus $X_j=O(|e|^q)$ for each integer $q\le p_j$, \emph{uniformly on compact coefficient sets}, by factoring $e^q$ from the numerator. Each $X_j(0,a)=0$ and $p_1=2$. We claim
+\begin{equation}
+ p_{i+1}\le 2+\sum_{j=1}^i p_j=:s,\qquad 1\le i\le d.
+\end{equation}
+Assume the preceding orders finite, and fix $a$ where their leading coefficients are simultaneously nonzero. For small $e\ne0$, perturb $F_a$ to
+\[
+ G_e(z)=F_a(z)+\lambda (z-e)^2\prod_{j=1}^i(z-X_j(e,a)),\qquad \lambda\ne0.
+\]
+Its degree is at most $M$. It preserves all sampled values and the starting derivative. These residuals are nonzero since $F_a(z)/z\to1$ and the $X_j$ have nonzero leading terms. Both runs give the same $X_{i+1}$. Yet $G_e(0)=C e^s+o(|e|^s)$ with $C\ne0$, and $G_0'(0)=1$. By the implicit function theorem its nearby zero satisfies $\delta_e=-C e^s+o(|e|^s)$.
+\par
+If $p_{i+1}>s$, the unperturbed output is $O(|e|^{s+1})$. Translate and rescale to $G_e(z+\delta_e)/G_e'(\delta_e)$, a normalized test with bounded coefficients and start $e-\delta_e$. Formula (1) is invariant under function scaling and covariant under translation. Uniformity therefore gives $X_{i+1}-\delta_e=O(|e|^{s+1})$, a contradiction. This proves (8).
+\par
+It follows that $p_j\le2^j$, and any strict deficit propagates to the final bound. Final order $2^{d+1}$ forces $p_j=2^j$ for every $j$. Page 4 now applies successively, starting with Newton's step. This completes necessity and the theorem.\done
+
+\topic{06 / CONSEQUENCE}{The best order after a coefficient error}
+Suppose $W_i$ is the first weight to violate the theorem. Let $m<2^i$ be the lowest weight of a discrepancy relative to the required truncation computed from the actual prefix. Write $r=i+1$ and $\Delta=2^i-m$.
+\panel{\textbf{Corollary.} The largest order guaranteed at $x_r$ is $2^r-\Delta$. If $d>i$, the best possible universal order of the final result is bounded above by
+\[
+ 2^{d+1}-2^{d-i-1}\Delta.
+\]
+For $m>0$ this upper bound is attainable with polynomial corrections, allowing the degrees of the later weights to change. Integer prefixes admit integer continuations.}
+\sub{Upper bound}
+The difference estimate on page 4 gives a witness of order $2^i+m$. For all functions the same difference is $O(|h|^{2^i+m})$ by the earlier ratio bounds. Thus $p_r=2^i+m$. Setting $L_j=2^j-p_j$, (8) gives $L_{k+1}\ge\sum_{j=1}^kL_j$. Starting at $L_r=\Delta$, this implies $L_{r+1}\ge\Delta$, $L_{r+2}\ge2\Delta$ and, inductively, the stated bound.
+\sub{A construction attaining the bound}
+Set $q_j=2^j$ for $0\le j<r$, $q_r=2^i+m$, and thereafter take
+\[
+ q_{k+1}=2+\sum_{j=1}^k q_j,\qquad w_j=q_j-q_{j-1},\qquad
+ b(k)=q_{k+1}-q_k=2+\sum_{j=1}^{k-1}q_j\quad(k\ge r).
+\]
+All $w_j$ are positive when $m>0$. In particular $w_r=m$. At the failed step, (3) and (5) still show $x_r-\alpha=u_i\,O(|h|^m)$, hence $t_r=O(|h|^m)$ before termination. For each later $k$, use (2) with the actual prior weights, assigning $t_j$ weight $w_j$ and retaining terms below $b(k)$.
+\par
+Inductively $u_j=O(|h|^{q_j})$ and $t_j=O(|h|^{w_j})$. The residual magnitudes strictly decrease near the root. The product in (5), apart from $u_k$, has order at least $b(k)$. The new truncation matches this bound, so $u_{k+1}=u_k\,O(|h|^{b(k)})$ and $x_{k+1}-\alpha=O(|h|^{q_{k+1}})$. This realizes equality in the recurrence for the best universal orders. All series operations preserve integrality as on page 2.\done
+\sub{Example}
+Dropping $4t_1t_2$ from $W_2$ gives $m=3$ and orders $2,4,7$. At the next step the ceiling is $2+2+4+7=15$. Give the first three ratios weights $1,2,3$ and truncate below $8$. The resulting correction attains order 15. If the cycle continued, successive ceilings would be $30,60,120$ in place of $32,64,128$. When $m=0$ the upper bound still holds, but the ratio may fail to shrink and this construction makes no attainment claim.
+
+\topic{07 / CHECKS}{Where uniqueness ends}
+Write $t=t_1$ and $s=t_2$. With all tails set to zero the first two weights are
+\[
+ W_1=1+2t,\qquad W_2=1+2t+t^2+s-4t^3+4ts.
+\]
+Allowing a term at the first cutoff gives a family of order-eight pairs. For any scalar $a$, substitution in (2) gives
+\begin{align*}
+ W_1&=1+2t+a t^2,\\
+ W_2&=1+2t+(1+a)t^2+s+(-4+2a)t^3+4ts .
+\end{align*}
+This agrees with the low-order conditions in [1, Theorem 1]. For fixed earlier weights one can also add any tail beginning at the final cutoff, such as $s^2$ to $W_2$. Changing an earlier tail can change the next required low-weight coefficients.
+\sub{Direct expansions about the zero of $f(x)=x+x^2$}
+The following are exact leading errors in the initial error $e$. Each row uses the same Newton start. Entries for $x_4$ require a third weight.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Choice of weights & $x_2$ & $x_3$ & $x_4$\\\midrule
+Canonical sequence & $5e^4$ & $225e^8$ & $631125e^{16}$\\
+$a=2$, unchanged canonical $W_2$ & $3e^4$ & $6e^6$ & ---\\
+$a=2$, adjusted $W_2$ above & $3e^4$ & $81e^8$ & ---\\
+Drop $4ts$, keep canonical $W_3$ & $5e^4$ & $100e^7$ & $-2000e^{10}$\\
+Drop $4ts$, recompute $W_3$ as on page 6 & $5e^4$ & $100e^7$ & $373000e^{15}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For $f(x)=x+x^2+5x^3$ the canonical $x_2$ starts with $74e^5$. Exact series arithmetic gives orders $2,5,9,17,33,65,129$ through $x_7$. This illustrates the generic qualification.
+\sub{Independent recovery of the coefficients}
+Use 200 degree-at-most-seven tests $F(z)=z\phi(z)$ with $\phi(0)=1$ over the field of $1{,}000{,}003$ elements. Propagate direct series modulo $e^{32}$. At each stage $i\le5$ solve $W_i(t)\equiv D/\phi(x_i)\pmod{e^{2^i}}$, which follows from $x_{i+1}=x_i(1-\phi(x_i)W_i/D)$ and the observed leading order of $x_i$. Solve in ascending weight. Each block has full column rank.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Stage $i$ & 1 & 2 & 3 & 4 & 5\\\midrule
+Coefficient positions / total rank & 2 & 6 & 26 & 166 & 1,626\\
+Nonzero coefficients including constant & 2 & 6 & 21 & 76 & 281\\
+\bottomrule
+\end{tabular*}
+\end{center}
+All recovered entries match the canonical construction modulo the prime. All 166 derivatives for $W_4$, computed over the integers by multiplying by the multi-index factorial, match [1, Theorem 3]. These checks support the formulas. The classification proof is on pages 2--5.
+
+\topic{08 / EXACT ORDER}{Witnesses for every depth}
+\sub{From stage order to the limit in the conjecture}
+Take any admissible sequence. Let $\Phi_f(x)$ denote one complete cycle and $p=2^{d+1}$. On the generic set of page 4 all relevant $B_j$ are nonzero. Since $h=f(x)=(x-\alpha)/b_1+o(|x-\alpha|)$ and $x_{d+1}=g(u_{d+1})$, we have
+\[
+  \Phi_f(x)-\alpha=L(x-\alpha)^p+o(|x-\alpha|^p),
+  \qquad L=b_1^{1-p}B_{d+1}\ne0.
+\]
+For small nonzero errors, the magnitude of the next error lies between $\tfrac12 |L|$ and $\tfrac32 |L|$ times the current magnitude to the power $p$. Shrink the neighborhood so the upper estimate contracts by a factor at most $1/2$. Every nonroot start there generates a nonterminating orbit $z_{n+1}=\Phi_f(z_n)$ tending to $\alpha$, with
+\[
+ \lim_{n\to\infty}\frac{|z_{n+1}-\alpha|}{|z_n-\alpha|^p}=|L|>0.
+\]
+This gives the exact-order interpretation of [1, (2)]. An affine function, for example, terminates at the first step, so a nonzero constant cannot be required for every input.
+\sub{A normalized integer polynomial attaining unit constants}
+Use $F(z)=z+\sum_{j=2}^{d+2} a_jz^j$. Then $b_1=1$ and comparing coefficients of $F(g(v))=v$ gives $b_n=-a_n+P_n(a_2,\dots,a_{n-1})$ with $P_n$ integral. In (6) prescribe all $B_j=1$. Take $a_2=1$. When $B_1,\ldots,B_i=1$, the equation for the next coefficient becomes
+\[
+ B_{i+1}=(-1)^i a_{i+2}+R_i .
+\]
+Here $R_i$ depends only on the prefix already chosen. For integer weights, $R_i$ is integral by (2) and (6), since all $c_j=1$. Thus $a_{i+2}=(-1)^i(1-R_i)$ gives a unique integer choice at each stage. The canonical example through $d=6$ is
+\[
+ z+z^2+4z^3+16z^4+76z^5+380z^6+1996z^7+10828z^8.
+\]
+Direct integer series give leading errors $e^{2^j}$ for $1\le j\le7$. Truncations give witnesses for all shorter prefixes. The inductive construction applies at any finite depth.
+\sub{One analytic function for all depths}
+Fix a compatible infinite sequence of admissible weights, for example the canonical sequence. At each step with earlier $B_j\ne0$, the slope of $B_{i+1}$ in $a_{i+2}$ is $(-1)^i\prod_{j=1}^i B_j\ne0$. At most one of $0,1$ is forbidden. Choose the first allowed digit, starting with $a_2=1$. The resulting series converges on $|z|<1$ and is sharp for every finite depth. The starting neighborhood may depend on the depth.\done
+
+\topic{09 / TRANSFER}{Why fixed polynomials suffice for formal tests}
+This section supplies a second route to the converse for integer weights. It connects the fixed-function problem to the stronger-looking formal test in Lean. The argument on this page is a mathematical proof supplied separately from the Lean code.
+\sub{From fixed inputs to polynomial identities}
+Suppose every normalized polynomial $F_a$ on page 5 satisfies the final bound of exponent $p$. By (7), the extended final output is $N(e,a)/F_a'(e)^m$ for a polynomial $N$ and some $m\ge0$. Every coefficient of $e^q$ in $N$ with $q<p$ vanishes for every $a$. Even the grid $a\in\mathbb Z^{d+1}$ suffices, by the univariate root bound applied successively in each variable. Thus $e^p\mid N$ identically. The same identity holds after substituting coefficients in any characteristic-zero field extension or its power-series ring. For a starting error in the maximal ideal, the denominator is a unit.
+\sub{Realizing an arbitrary formal trial}
+Take $\mathcal R=K[[h]]$, with $K$ the rational function field in independent symbols over $\mathbb Q$ used in the tests. A trial supplies nonzero residuals $v_0=h,v_1,\ldots,v_d\in h\mathcal R$, their successive ratios and symmetric divided differences $J$ satisfying the difference identity, with $J[h,h]=1$. Translate the inverse values so $J[0]=0$. Set $x_i=J[v_i]$ and
+\[
+ Q(Y)=Y(Y-h)^2\prod_{j=1}^d(Y-v_j),\qquad m_0=\deg Q=d+3 .
+\]
+There is a polynomial $G$ of degree $<m_0$ with $G(0)=0$, $G(v_i)=x_i$ and $G'(h)=1$. Indeed, order the listed nodes with $h,h$ first and use Newton coefficients $J[y_0,\ldots,y_k]$ multiplying $\prod_{\ell<k}(Y-y_\ell)$. At any $y\in\mathcal R$, applying the difference identity repeatedly gives $J[y]-G(y)=Q(y)J[y,y_0,\ldots,y_{m_0-1}]$. The first two terms enforce the derivative. This needs no division by node differences.
+\par
+Modulo $h$, $Q$ becomes $Y^{m_0}$ and $G$ has linear term $Y$ since $G'(h)=1$. Consequently $1,G,\ldots,G^{m_0-1}$ form a basis of $\mathcal R[Y]/(Q)$. Their coefficient matrix in the power basis is triangular with diagonal one modulo $h$, hence has unit determinant. Write $Y=F(G(Y))\bmod Q$ with $\deg F\le d+2$.
+\sub{Return to the iteration}
+Evaluation and differentiation give $F(0)=0$, $F(x_i)=v_i$, $F'(x_0)=1$ and $F'(0)\equiv1\bmod h$. Divide $F$ by $F'(0)$ to normalize. This preserves the steps and ratios. Indeed, the trial imposes $x_j-x_{j+1}=v_j W_j$ for $j<d$ and reads only ratios already formed. Thus the literal run from $x_0=G(h)\in h\mathcal R$ gives the trial output $x_d-v_d W_d$. The polynomial identity above gives final error in $h^p\mathcal R$, precisely the formal test. The perturbation argument on page 5 also applies over either coefficient field without using this transfer.\done
+
+\topic{10 / VERIFICATION}{What the proof assistant checks}
+\sub{A single sequence over both fields}
+The accompanying Lean 4.19.0 project proves \textsf{Varona.all\_depths}. Its weights form one sequence, independent of both depth and field. For all $d\ge0$ the theorem proves the degree restriction and the local error estimate on page 1 for real $C^{d+2}$ functions and complex analytic functions at a simple root. It also proves existence of a finite complex limit for the normalized error as the starting point approaches the root. Nonvanishing for generic inputs is established on pages 4 and 8.
+\par
+The point update uses the starting derivative and successive residual ratios. The final state also records an unused ratio, which can be omitted when computing the point. If a residual vanishes, later point updates are zero. The proof uses a continuous extension of the ratios to bound the actual run, and treats early termination separately. Lean indexes the first ratio by zero.
+\sub{Distinct analytic constructions}
+For real functions the proof extends a local inverse by a smooth cutoff and bounds iterated divided differences by integrals of derivatives. For complex functions it keeps the inverse local. If $|g|\le M$ on $|z|\le r$ and $|a|\le r/2$, the extended slope $(g(z)-g(a))/(z-a)$ is holomorphic at $a$ and bounded by $4M/r$ on the circle. The maximum modulus principle gives the same bound on the disk. Iterating this argument produces bounded Newton coefficients for the whole family of starts. Interpolating each required node twice preserves both values and derivatives, including at repeated nodes.
+\sub{Classification and the formal model}
+\textsf{Varona.Free.classify} proves a necessary and sufficient condition for the final power-series test for integer polynomials of arbitrary degree using only the available ratios. \textsf{Varona.Free.\allowbreak analytic\_sufficiency} proves that this condition implies the error bound over both fields. The implementation uses a Neville recurrence with finite geometric sums. The paper uses the Hermite formula (2). For any integer prefix satisfying the formal rule, the two required low parts agree. Indeed, completing the prefix by the Neville rule gives an analytically successful method, and the necessity result of pages 4--5 then identifies its low part with (2).
+\par
+The audit lists only \textsf{propext}, \textsf{Classical.choice} and \textsf{Quot.sound} for the main results. The fixed-polynomial transfer on page 9, classification over arbitrary real or complex coefficients, generic nonvanishing, the witness constructions and attainment after a coefficient error remain outside this Lean certificate.
+\sub{Separate computational checks}
+A second evaluator used exact Gaussian rational arithmetic and literal residual division. On 18 inputs the corrected complex tails reached order eight, stale weights gave six and an injected mixed coefficient error gave seven. A repeated node gave four or five. All 90 cases agreed through degree nine at two working precisions. These are development tests, separate from external peer review.
+\topic{11 / CONTEXT}{Prior work and reproducibility}
+\sub{What the literature establishes}
+\sect{The precise question}Varona [1, eq. (14) and p. 9] requires the successive residual ratios and integer polynomial weights. His fixed-stage formulas include the first two canonical weights and the order-32 derivative table. We follow (14) throughout, using the residual at the point being corrected. The comparison on page 7 concerns the derivative table under that convention.
+\par
+\sect{Interpolation}Kung and Traub [3] give inverse-interpolation families. Neta and Petkovi\'c [4] construct high-order continuations of optimal two-point methods. In the present argument the interpolant is eliminated in favor of a polynomial in the prescribed ratios. The weighted cutoff and the converse are essential to the classification.
+\par
+\sect{Upper bounds}The perturbation in (8) uses the classical fact that a product vanishing to each sampled multiplicity preserves the data. Related order bounds for Hermitian information appear in [5]. Colbrook's 2026 preprint [6] treats much more general observation rules. Our argument uses the rational dependence in (7) to obtain the uniformity needed for a moving polynomial family. It is restricted to (1) and independent of the general upper-bound result.
+\par
+\sect{Scope}We make no priority claim. Page 10 specifies the scope of formal verification.
+\sub{Reproducing the checks}
+Run \textsf{root\_finding\_audit.py}, \textsf{recover.py} and \textsf{repair.py} from the accompanying archive. The first uses exact integer series modulo $e^{141}$, the second uses NumPy and a fixed seed, and the third constructs the degree-adjusted continuation on page 6. The code and data are separate from the proof. The rank and recovery checks are modular. The integer expansions and comparison with [1] are exact.
+\par
+\textbf{Preparation.} OpenAI ChatGPT and Codex assisted with the mathematical arguments, Lean proofs, code, tests and drafting. This working paper has not undergone independent peer review. The archive documents the checks and open verification tasks.
+\sub{References}
+{\small\setlength{\parskip}{4pt}
+\noindent [1] J. L. Varona. \href{https://doi.org/10.1007/s12346-022-00572-3}{An optimal thirty-second-order iterative method for solving nonlinear equations and a conjecture}. \emph{Qualitative Theory of Dynamical Systems} 21, 39 (2022).\par
+[2] C. de Boor. \href{https://arxiv.org/abs/math/0502036}{Divided differences}. \emph{Surveys in Approximation Theory} 1, 46--69 (2005).\par
+[3] H. T. Kung and J. F. Traub. \href{https://www.eecs.harvard.edu/~htk/publication/1974-jacm-kung-traub.pdf}{Optimal order of one-point and multipoint iteration}. \emph{J. ACM} 21, 643--651 (1974).\par
+[4] B. Neta and M. S. Petkovi\'c. \href{https://faculty.nps.edu/bneta/papers/ConstructionOptimalInverseInterpolation.pdf}{Construction of optimal order nonlinear solvers using inverse interpolation}. \emph{Applied Mathematics and Computation} 217, 2448--2455 (2010).\par
+[5] H. Wo\'zniakowski. Maximal order of multipoint iterations using $n$ evaluations. In J. F. Traub (ed.), \emph{Analytic Computational Complexity}, 75--107. Academic Press (1976).\par
+[6] M. J. Colbrook. \href{https://arxiv.org/abs/2610.40660}{Adversarial Wronskians: A proof of the Kung--Traub conjecture}. Preprint, arXiv:2610.40660 (2026).\par}
+\end{document}
